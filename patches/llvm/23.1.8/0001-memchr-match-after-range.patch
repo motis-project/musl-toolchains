@@ -1,0 +1,26 @@
+diff --git a/libc/src/string/memory_utils/generic/inline_strlen.h b/libc/src/string/memory_utils/generic/inline_strlen.h
+index 833ff9fbcbf80..9f84a29347897 100644
+--- a/libc/src/string/memory_utils/generic/inline_strlen.h
++++ b/libc/src/string/memory_utils/generic/inline_strlen.h
+@@ -50,7 +50,7 @@ LIBC_NO_SANITIZE_OOB_ACCESS LIBC_INLINE size_t string_length(const char *src) {
+ LIBC_INLINE static void *calculate_find_first_character_return(
+     const char *src, cpp::simd_mask<char> c_mask, size_t n_left) {
+   size_t c_offset = cpp::find_first_set(c_mask);
+-  if (n_left < c_offset)
++  if (n_left <= c_offset)
+     return nullptr;
+   return const_cast<char *>(src) + c_offset;
+ }
+diff --git a/libc/src/string/memory_utils/x86_64/inline_strlen.h b/libc/src/string/memory_utils/x86_64/inline_strlen.h
+index 0343e22f3e58e..cc85d9c8fda84 100644
+--- a/libc/src/string/memory_utils/x86_64/inline_strlen.h
++++ b/libc/src/string/memory_utils/x86_64/inline_strlen.h
+@@ -50,7 +50,7 @@ LIBC_INLINE static void *
+ calculate_find_first_character_return(const unsigned char *src, Mask c_mask,
+                                       size_t n_left) {
+   size_t c_offset = cpp::countr_zero(c_mask);
+-  if (n_left < c_offset)
++  if (n_left <= c_offset)
+     return nullptr;
+   return const_cast<unsigned char *>(src) + c_offset;
+ }

@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v2
         with:
           repository: crosstool-ng/crosstool-ng
-          ref: 810021d9125a66f6a7cd0862d59aab3d32252a9f
+          ref: f2fa51d9dbc47b5c1b8191af4eab003265c2812d
 
       # ==== DEPENDENCIES ====
       - name: Install crosstool-ng dependencies
@@ -59,6 +59,21 @@ jobs:
           ct-ng build
           chmod +w $HOME/x-tools/${{ matrix.config.target }}
           cp toolchain* $HOME/x-tools/${{ matrix.config.target }}
+
+      # ==== MEMORY FUNCTIONS ====
+      - name: Install Clang
+        if: matrix.config.target != 'arm-unknown-linux-musleabihf'
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc > /dev/null
+          echo "deb https://apt.llvm.org/jammy/ llvm-toolchain-jammy-23 main" | sudo tee /etc/apt/sources.list.d/llvm-23.list
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-23
+
+      - name: Replace musl memory functions
+        if: matrix.config.target != 'arm-unknown-linux-musleabihf'
+        run: ./llvm-mem/build.sh ${{ matrix.config.target }} $HOME/x-tools/${{ matrix.config.target }}
 
       # ==== PACKAGE  ====
       - name: Package
